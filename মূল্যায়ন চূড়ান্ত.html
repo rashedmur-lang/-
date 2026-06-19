@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>রাশেদ - দ্যা বস | নম্বর পত্র</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans Bengali', sans-serif;
+            background: #e9ecef;
+            padding: 6px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 8px;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 11px;
+            table-layout: fixed;
+        }
+        th, td {
+            border: 1px solid #aaa;
+            text-align: center;
+            padding: 5px 2px;
+        }
+        th {
+            background-color: #dee2e6;
+            font-weight: bold;
+        }
+        td input {
+            width: 100%;
+            max-width: 55px;
+            padding: 6px 3px;
+            text-align: center;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            background-color: #ffffff;
+            color: #dc3545;
+            transition: all 0.2s ease;
+        }
+        td input:focus {
+            outline: none;
+            border-color: #0d6efd;
+            background-color: #e8f4ff;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+            font-size: 16px;
+            transform: scale(1.01);
+        }
+        td input:not(:placeholder-shown) {
+            background-color: #e8f4ff;
+        }
+        td input:disabled {
+            background-color: #e9ecef;
+            color: #6c757d;
+        }
+        .result-cell {
+            background-color: #d1e7dd;
+            font-weight: bold;
+            color: #0f5132;
+            font-size: 15px;
+        }
+        .sum-col {
+            background-color: #ffe69c;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .yellow-highlight {
+            background-color: #ffeb3b !important;
+        }
+        .row-highlight {
+            background-color: #fff3cd !important;
+        }
+        
+        /* ===== মার্ক করা সারির স্টাইল (হালকা) ===== */
+        .marked-row {
+            background-color: #e9ecef !important;  /* হালকা ধূসর */
+        }
+        .marked-row td {
+            background-color: #e9ecef !important;
+            color: #212529 !important;
+        }
+        .marked-row td input {
+            background-color: #f8f9fa !important;
+            color: #212529 !important;
+            border-color: #adb5bd !important;
+        }
+        .marked-row td input:disabled {
+            background-color: #dee2e6 !important;
+            color: #6c757d !important;
+        }
+        .marked-row .result-cell {
+            background-color: #d1e7dd !important;
+            color: #0f5132 !important;
+        }
+        .marked-row th {
+            background-color: #198754 !important;  /* সবুজ প্রশ্ন নম্বর */
+            color: #ffffff !important;
+        }
+        /* মার্ক না করা অবস্থায় প্রশ্ন নম্বর সেলে হভার ইফেক্ট */
+        .clickable-qn {
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .clickable-qn:hover {
+            background-color: #cfe2ff !important;
+        }
+        .marked-row .clickable-qn:hover {
+            background-color: #157347 !important;
+        }
+        
+        .blue-header {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #0d6efd;
+            margin: 5px 0;
+        }
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 8px;
+            margin: 10px 0;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .info-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .info-text {
+            text-align: left;
+        }
+        .info-name { font-size: 16px; font-weight: bold; color: #0a58ca; }
+        .info-school, .info-phone { font-size: 11px; color: #495057; }
+        .info-phone { color: #198754; font-weight: bold; }
+        .photo-container { text-align: center; }
+        .profile-photo { width: 65px; height: 65px; border-radius: 50%; object-fit: cover; border: 2px solid #0d6efd; }
+        .dedication {
+            background: #f0f7ff;
+            border-left: 4px solid #1B2F4F;
+            padding: 8px;
+            margin: 10px 0;
+            border-radius: 10px;
+            font-size: 10px;
+            text-align: center;
+            color: #1B2F4F;
+        }
+        .dedication h3 { font-size: 13px; margin-bottom: 5px; }
+        
+        .khata-panel {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
+            background: #e9ecef;
+            padding: 6px 15px;
+            border-radius: 50px;
+            flex-wrap: wrap;
+        }
+        .khata-panel .label {
+            font-weight: bold;
+            font-size: 13px;
+            color: #495057;
+        }
+        .khata-select { 
+            padding: 7px 14px; 
+            border-radius: 30px; 
+            border: 1px solid #0d6efd; 
+            font-size: 13px; 
+            font-weight: bold;
+            background: white;
+            color: #0d6efd;
+            cursor: pointer;
+            min-width: 180px;
+            flex: 1;
+        }
+        .edit-btn { 
+            background-color: #fd7e14; 
+            color: white; 
+            border: none;
+            padding: 7px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .delete-btn { 
+            background-color: #dc3545; 
+            color: white; 
+            border: none;
+            padding: 7px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .load-btn-inline {
+            background-color: #20c997; 
+            color: white; 
+            border: none;
+            padding: 7px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .bottom-button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 12px 0 8px;
+            flex-wrap: wrap;
+        }
+        .download-btn { background-color: #6f42c1; color: white; border: none; padding: 8px 20px; border-radius: 30px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .pdf-btn { background-color: #d63384; color: white; border: none; padding: 8px 20px; border-radius: 30px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .clear-btn { background-color: #dc3545; color: white; border: none; padding: 8px 20px; border-radius: 30px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .upload-btn { background-color: #17a2b8; color: white; border: none; padding: 8px 20px; border-radius: 30px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        
+        .big-save-btn {
+            background-color: #0dcaf0;
+            color: white;
+            font-size: 16px;
+            padding: 12px 28px;
+            border-radius: 50px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .big-save-btn:active {
+            transform: scale(0.97);
+            background-color: #0bb5d8;
+        }
+        
+        .info-btn {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .total-label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #0f5132;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 20px;
+            max-height: 80%;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .modal-header h3 {
+            color: #0d6efd;
+            margin: 0;
+        }
+        .close-modal {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .help-section {
+            margin-bottom: 15px;
+        }
+        .help-section h4 {
+            color: #0d6efd;
+            margin-bottom: 5px;
+        }
+        .help-section p, .help-section li {
+            font-size: 12px;
+            color: #495057;
+        }
+        .help-section ul {
+            padding-left: 20px;
+        }
+        
+        .warning-msg {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            text-align: center;
+            margin: 5px 0;
+            display: none;
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        @media (max-width: 600px) {
+            td input { font-size: 12px; padding: 4px 2px; max-width: 48px; }
+            td input:focus { font-size: 14px; }
+            .blue-header { font-size: 18px; }
+            .big-save-btn { font-size: 14px; padding: 8px 20px; }
+            .info-section { flex-direction: column; text-align: center; }
+            .info-text { text-align: center; }
+            button { padding: 6px 12px; font-size: 11px; }
+            .toast-msg { font-size: 10px; white-space: normal; width: 90%; text-align: center; }
+            .khata-panel { justify-content: center; padding: 6px 10px; gap: 6px; }
+            .khata-select { min-width: 140px; font-size: 12px; }
+            .result-cell { font-size: 13px; }
+            .sum-col { font-size: 14px; }
+            .total-label { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="blue-header">🏆 রাশেদ - দ্যা বস 🏆</div>
+    
+    <div id="warningMsg" class="warning-msg"></div>
+    <div id="toastMsg" class="toast-msg"></div>
+    
+    <div class="khata-panel">
+        <span class="label">📁 খাতা নির্বাচন :</span>
+        <select id="khataSelect" class="khata-select">
+            <option value="">-- নির্বাচন করুন --</option>
+        </select>
+        <button id="editKhataBtn" class="edit-btn">✏️ এডিট</button>
+        <button id="deleteKhataBtn" class="delete-btn">🗑️ ডিলিট</button>
+        <button id="loadKhataBtn" class="load-btn-inline">📂 লোড</button>
+    </div>
+    
+    <table id="dataTable">
+        <thead>
+            <tr>
+                <th style="width:45px">প্রশ্ন নং</th><th>ক</th><th>খ</th><th>গ</th><th>ঘ</th><th>ঙ</th><th>চ</th><th>ছ</th>
+                <th style="width:55px">সারি<br>যোগফল</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr id="row1">
+                <th class="clickable-qn" data-row="1" style="background-color:#dee2e6;">১</th>
+                <td><input type="number" step="1" class="b1" value=""></td>
+                <td><input type="number" step="1" class="c1" value=""></td>
+                <td><input type="number" step="1" class="d1" value=""></td>
+                <td><input type="number" step="1" class="e1" value=""></td>
+                <td><input type="number" step="1" class="f1" value=""></td>
+                <td><input type="number" step="1" class="g1" value=""></td>
+                <td><input type="number" step="1" class="h1" value=""></td>
+                <td class="result-cell" id="i1">0</td>
+            </tr>
+            <tr id="row2">
+                <th class="clickable-qn" data-row="2" style="background-color:#dee2e6;">২</th>
+                <td><input type="number" step="1" class="b2" value=""></td>
+                <td><input type="number" step="1" class="c2" value=""></td>
+                <td><input type="number" step="1" class="d2" value=""></td>
+                <td><input type="number" step="1" class="e2" value=""></td>
+                <td><input type="number" class="f2" disabled placeholder="--"></td>
+                <td><input type="number" class="g2" disabled placeholder="--"></td>
+                <td><input type="number" class="h2" disabled placeholder="--"></td>
+                <td class="result-cell" id="i2">0</td>
+            </tr>
+            <tr id="row3">
+                <th class="clickable-qn" data-row="3" style="background-color:#dee2e6;">৩</th>
+                <td><input type="number" step="1" class="b3" value=""></td>
+                <td><input type="number" step="1" class="c3" value=""></td>
+                <td><input type="number" step="1" class="d3" value=""></td>
+                <td><input type="number" step="1" class="e3" value=""></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td class="result-cell" id="i3">0</td>
+            </tr>
+            <tr id="row4">
+                <th class="clickable-qn" data-row="4" style="background-color:#dee2e6;">৪</th>
+                <td><input type="number" step="1" class="b4" value=""></td>
+                <td><input type="number" step="1" class="c4" value=""></td>
+                <td><input type="number" step="1" class="d4" value=""></td>
+                <td><input type="number" step="1" class="e4" value=""></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td class="result-cell" id="i4">0</td>
+            </tr>
+            <tr id="row5">
+                <th class="clickable-qn" data-row="5" style="background-color:#dee2e6;">৫</th>
+                <td><input type="number" step="1" class="b5" value=""></td>
+                <td><input type="number" step="1" class="c5" value=""></td>
+                <td><input type="number" step="1" class="d5" value=""></td>
+                <td><input type="number" step="1" class="e5" value=""></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td class="result-cell" id="i5">0</td>
+            </tr>
+            <tr id="row6">
+                <th class="clickable-qn" data-row="6" style="background-color:#dee2e6;">৬</th>
+                <td><input type="number" step="1" class="b6" value=""></td>
+                <td><input type="number" step="1" class="c6" value=""></td>
+                <td><input type="number" step="1" class="d6" value=""></td>
+                <td><input type="number" step="1" class="e6" value=""></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td class="result-cell" id="i6">0</td>
+            </tr>
+            <tr id="row7">
+                <th class="clickable-qn" data-row="7" style="background-color:#dee2e6;">৭</th>
+                <td><input type="number" step="1" class="b7" value=""></td>
+                <td><input type="number" step="1" class="c7" value=""></td>
+                <td><input type="number" step="1" class="d7" value=""></td>
+                <td><input type="number" step="1" class="e7" value=""></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td class="result-cell" id="i7">0</td>
+            </tr>
+            <tr id="row8">
+                <th class="clickable-qn" data-row="8" style="background-color:#dee2e6;">৮</th>
+                <td><input type="number" step="1" class="b8" value=""></td>
+                <td><input type="number" step="1" class="c8" value=""></td>
+                <td><input type="number" step="1" class="d8" value=""></td>
+                <td><input type="number" step="1" class="e8" value=""></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td><input disabled placeholder="--"></td>
+                <td class="result-cell" id="i8">0</td>
+            </tr>
+            <tr class="footer-row">
+                <th>মোট</th>
+                <td colspan="7" style="text-align:right;"><span class="total-label">📊 মোট প্রাপ্ত নম্বর :</span></td>
+                <td class="sum-col" id="totalSum">0</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="info-section">
+        <div class="info-left">
+            <div class="photo-container">
+                <img src="https://i.ibb.co.com/wNw94NVh/image.jpg" class="profile-photo">
+            </div>
+            <div class="info-text">
+                <p class="info-name">মোঃ রাশেদ মুরাদ</p>
+                <p class="info-school">রহিম বখ্শ উচ্চ বিদ্যালয়<br>বীরগঞ্জ, দিনাজপুর</p>
+                <p class="info-phone">📞 ০১৭২২৯৬৮৮২৮</p>
+            </div>
+        </div>
+        <button id="saveAndNewBtn" class="big-save-btn">➕ সংরক্ষণ ও নতুন</button>
+    </div>
+
+    <div class="dedication">
+        <h3>📜 উৎসর্গপত্র</h3>
+        <p>শিক্ষক, পরীক্ষক, নিরীক্ষক ও প্রধান পরীক্ষকদের দায়িত্ব সহজ করার উদ্দেশ্যে নির্মিত এই অ্যাপ্লিকেশনটি আমার প্রিয় বাবা-মায়ের প্রতি উৎসর্গ করলাম।<br>এই সেবামূলক উদ্যোগের যাবতীয় কল্যাণ ও সওয়াব মহান আল্লাহ যেন আমার বাবা-মায়ের আমলনামায় দান করেন। আমিন।</p>
+    </div>
+
+    <div class="bottom-button-group">
+        <button id="clearAllBtn" class="clear-btn">🗑️ ফাঁকা</button>
+        <button id="downloadAllBtn" class="download-btn">📥 ব্যাকআপ (JSON)</button>
+        <button id="downloadPdfBtn" class="pdf-btn">📄 সব খাতা PDF</button>
+        <button id="uploadBackupBtn" class="upload-btn">📤 আপলোড (রিস্টোর)</button>
+        <input type="file" id="uploadFile" accept=".json" style="display:none;">
+    </div>
+
+    <button id="helpInfoBtn" class="info-btn">ℹ️ অ্যাপস অপারেট করার তথ্য</button>
+</div>
+
+<div id="infoModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📘 অ্যাপস অপারেট করার তথ্য</h3>
+            <button class="close-modal">&times;</button>
+        </div>
+        <div class="help-section">
+            <h4>📌 ১. নম্বর ইনপুটের নিয়ম</h4>
+            <ul>
+                <li><strong>প্রশ্ন ১ (সংক্ষিপ্ত):</strong> ক-ছ পর্যন্ত ৭টি ঘর। প্রতিটি ঘরে ০-২ নম্বর দেওয়া যাবে। সর্বোচ্চ ৫টি ঘর পূরণ করা যাবে।</li>
+                <li><strong>প্রশ্ন ২-৮ (সৃজনশীল):</strong> ক(০-১), খ(০-২), গ(০-৩), ঘ(০-৪) — মোট ৪টি প্রশ্নের উত্তর দেওয়া যাবে।</li>
+                <li><strong>সতর্কতা:</strong> নির্দিষ্ট সংখ্যক ঘরের বেশি নম্বর দিলে সতর্কবার্তা দেখাবে এবং সর্বনিম্ন নম্বরের ঘর/সারি হলুদ হবে।</li>
+            </ul>
+        </div>
+        <div class="help-section">
+            <h4>📂 ২. খাতা সংরক্ষণ ও ব্যবস্থাপনা</h4>
+            <ul>
+                <li><strong>খাতা নির্বাচন:</strong> ড্রপডাউন থেকে খাতা সিলেক্ট করে "লোড" ক্লিক করলে ডাটা দেখাবে।</li>
+                <li><strong>সংরক্ষণ ও নতুন:</strong> বর্তমান ডাটা একটি নতুন খাতা নম্বরে সেভ করবে এবং ইনপুট ফাঁকা করে দেবে।</li>
+                <li><strong>✏️ এডিট:</strong> যেকোনো খাতার নম্বর পরিবর্তন করতে পারবেন।</li>
+                <li><strong>🗑️ ডিলিট:</strong> যেকোনো খাতা সম্পূর্ণভাবে মুছে ফেলতে পারবেন।</li>
+                <li><strong>পর্যায়ক্রম:</strong> নতুন খাতা সবসময় সর্বোচ্চ খাতা নম্বর থেকে +১ হয়ে তৈরি হবে।</li>
+            </ul>
+        </div>
+        <div class="help-section">
+            <h4>✅ ৩. সারি মার্ক করার নিয়ম</h4>
+            <ul>
+                <li><strong>প্রশ্ন নম্বরের সেলে (১,২,৩...) ক্লিক করলেই</strong> সারিটি মার্ক হবে।</li>
+                <li>মার্ক করলে <strong>প্রশ্ন নম্বর সেল সবুজ</strong> হবে এবং <strong>পুরো সারি হালকা ধূসর</strong> হবে।</li>
+                <li>আবার ক্লিক করলে <strong>আনমার্ক</strong> হবে।</li>
+                <li>এটি শুধু <strong>ভিজুয়াল চিহ্ন</strong> — ডাটার সাথে সংরক্ষিত থাকে না।</li>
+            </ul>
+        </div>
+        <div class="help-section">
+            <h4>💾 ৪. ব্যাকআপ ও ডাউনলোড</h4>
+            <ul>
+                <li><strong>ব্যাকআপ (JSON):</strong> সব খাতার ডাটা JSON ফাইলে ডাউনলোড হবে।</li>
+                <li><strong>আপলোড (রিস্টোর):</strong> আগে ডাউনলোড করা JSON ফাইল আপলোড করে ডাটা রিস্টোর করুন।</li>
+                <li><strong>সব খাতা PDF:</strong> সব খাতা আলাদা পৃষ্ঠায় PDF ফাইলে ডাউনলোড করবে।</li>
+            </ul>
+        </div>
+        <div class="help-section">
+            <h4>📱 ৫. মোবাইল ব্যবহার</h4>
+            <ul>
+                <li>টেবিলটি মোবাইল স্ক্রিনে স্বয়ংক্রিয়ভাবে ছোট হয়ে যায়।</li>
+                <li>প্রয়োজনে ডানে-বামে স্ক্রল করে দেখুন।</li>
+                <li>নম্বর টাইপের সময় ঘরটি হালকা নীল রঙের ও বড় হয়।</li>
+            </ul>
+        </div>
+        <div class="help-section">
+            <h4>🔒 ৬. ডাটা সংরক্ষণ</h4>
+            <ul>
+                <li>সব ডাটা আপনার ব্রাউজারের Local Storage-এ স্থায়ীভাবে থাকে।</li>
+                <li>অ্যাপ বন্ধ করলেও ডাটা থাকবে।</li>
+                <li>প্রায় ২৫০+ খাতা সহজেই সংরক্ষণ করা যায়।</li>
+                <li><strong>সাবধান:</strong> ব্রাউজারের ডাটা ক্লিয়ার করলে সব ডাটা মুছে যেতে পারে। নিয়মিত JSON ব্যাকআপ নিন।</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== মূল ডাটা স্টোর =====
+    let allData = {};
+    let currentKhata = null;
+    const { jsPDF } = window.jspdf;
+    
+    const warningDiv = document.getElementById("warningMsg");
+    const toastDiv = document.getElementById("toastMsg");
+    const modal = document.getElementById("infoModal");
+    const helpBtn = document.getElementById("helpInfoBtn");
+    const closeModal = document.querySelector(".close-modal");
+
+    helpBtn.onclick = () => { modal.style.display = "flex"; };
+    closeModal.onclick = () => { modal.style.display = "none"; };
+    window.onclick = (e) => { if(e.target === modal) modal.style.display = "none"; };
+
+    function formatKhataNo(num) {
+        return String(num).padStart(4, '0');
+    }
+
+    function showToast(msg) {
+        toastDiv.innerText = msg;
+        toastDiv.style.display = "block";
+        setTimeout(() => { toastDiv.style.display = "none"; }, 2500);
+    }
+
+    function showWarning(msg, isError=true) {
+        warningDiv.style.display = "block";
+        warningDiv.innerHTML = msg;
+        warningDiv.style.backgroundColor = isError ? "#f8d7da" : "#d1e7dd";
+        warningDiv.style.color = isError ? "#721c24" : "#0f5132";
+        setTimeout(() => { warningDiv.style.display = "none"; }, 3000);
+    }
+
+    // ===== সারি মার্ক/আনমার্ক ফাংশন =====
+    function toggleRowMark(rowNum) {
+        const tr = document.getElementById(`row${rowNum}`);
+        const th = tr.querySelector('th');
+        if (tr.classList.contains('marked-row')) {
+            tr.classList.remove('marked-row');
+            th.style.backgroundColor = '#dee2e6';
+            th.style.color = '#000000';
+            showToast(`প্রশ্ন ${rowNum} আনমার্ক করা হয়েছে`);
+        } else {
+            tr.classList.add('marked-row');
+            th.style.backgroundColor = '#198754';
+            th.style.color = '#ffffff';
+            showToast(`✅ প্রশ্ন ${rowNum} মার্ক করা হয়েছে (খাতায় তোলা)`);
+        }
+    }
+
+    function validateInput(input, minVal, maxVal, fieldName) {
+        let val = parseFloat(input.value);
+        if (input.value !== "" && !isNaN(val)) {
+            if (val < minVal) {
+                input.value = minVal;
+                showToast(`⚠️ ${fieldName} - ন্যূনতম মান ${minVal}`);
+                return false;
+            }
+            if (val > maxVal) {
+                input.value = maxVal;
+                showToast(`⚠️ ${fieldName} - সর্বোচ্চ মান ${maxVal}`);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function getFilledCountRow1() {
+        let count = 0;
+        for(let col of ['b1','c1','d1','e1','f1','g1','h1']) {
+            let val = document.querySelector(`.${col}`).value;
+            if(val !== "" && !isNaN(parseFloat(val))) count++;
+        }
+        return count;
+    }
+
+    function getFilledCreativeRows() {
+        let rows = [];
+        for(let r=2; r<=8; r++) {
+            let hasValue = false;
+            for(let col of [`b${r}`,`c${r}`,`d${r}`,`e${r}`]) {
+                let val = document.querySelector(`.${col}`).value;
+                if(val !== "" && !isNaN(parseFloat(val))) { hasValue = true; break; }
+            }
+            if(hasValue) rows.push(r);
+        }
+        return rows;
+    }
+
+    function applyHighlighting() {
+        for(let col of ['b1','c1','d1','e1','f1','g1','h1']) {
+            document.querySelector(`.${col}`)?.classList.remove('yellow-highlight');
+        }
+        for(let r=2; r<=8; r++) {
+            document.getElementById(`row${r}`)?.classList.remove('row-highlight');
+        }
+
+        let row1Cells = [];
+        for(let col of ['b1','c1','d1','e1','f1','g1','h1']) {
+            let inp = document.querySelector(`.${col}`);
+            let val = parseFloat(inp.value);
+            if(inp.value !== "" && !isNaN(val)) {
+                row1Cells.push({cell: inp, val: val});
+            }
+        }
+        if(row1Cells.length > 5) {
+            let sorted = [...row1Cells].sort((a,b) => b.val - a.val);
+            let remaining = sorted.slice(5);
+            if(remaining.length > 0) {
+                let minInRemaining = Math.min(...remaining.map(c => c.val));
+                remaining.forEach(c => {
+                    if(c.val === minInRemaining) c.cell.classList.add('yellow-highlight');
+                });
+            }
+        }
+
+        let creativeTotals = [];
+        for(let r=2; r<=8; r++) {
+            let sum = 0;
+            let hasAny = false;
+            for(let col of [`b${r}`,`c${r}`,`d${r}`,`e${r}`]) {
+                let inp = document.querySelector(`.${col}`);
+                let val = parseFloat(inp.value);
+                if(inp.value !== "" && !isNaN(val)) { sum += val; hasAny = true; }
+            }
+            if(hasAny) creativeTotals.push({row: r, total: sum});
+        }
+        if(creativeTotals.length > 4) {
+            let minTotal = Math.min(...creativeTotals.map(t => t.total));
+            creativeTotals.forEach(t => {
+                if(t.total === minTotal) document.getElementById(`row${t.row}`).classList.add('row-highlight');
+            });
+        }
+    }
+
+    function updateAllCalculations() {
+        let sum1 = 0;
+        for(let col of ['b1','c1','d1','e1','f1','g1','h1']) {
+            let val = parseFloat(document.querySelector(`.${col}`).value);
+            if(!isNaN(val)) sum1 += val;
+        }
+        document.getElementById('i1').innerText = sum1;
+
+        for(let r=2; r<=8; r++) {
+            let sum = 0;
+            for(let col of [`b${r}`,`c${r}`,`d${r}`,`e${r}`]) {
+                let val = parseFloat(document.querySelector(`.${col}`).value);
+                if(!isNaN(val)) sum += val;
+            }
+            document.getElementById(`i${r}`).innerText = sum;
+        }
+
+        let total = 0;
+        for(let r=1; r<=8; r++) total += parseFloat(document.getElementById(`i${r}`).innerText) || 0;
+        document.getElementById('totalSum').innerText = total;
+        applyHighlighting();
+    }
+
+    function validateAndWarn() {
+        let filledCountRow1 = getFilledCountRow1();
+        if(filledCountRow1 > 5) {
+            showWarning("⚠️ সতর্কতা: সংক্ষিপ্ত প্রশ্নে (সারি ১) সর্বোচ্চ ৫টি উপপ্রশ্নে নম্বর দেওয়া যাবে!");
+        }
+        let creativeRows = getFilledCreativeRows();
+        if(creativeRows.length > 4) {
+            showWarning("⚠️ সতর্কতা: সৃজনশীল প্রশ্নে সর্বোচ্চ ৪টি প্রশ্নের নম্বর দেওয়া যাবে!");
+        }
+        updateAllCalculations();
+    }
+
+    function attachEvents() {
+        for(let col of ['b1','c1','d1','e1','f1','g1','h1']) {
+            let inp = document.querySelector(`.${col}`);
+            inp.addEventListener('input', function() {
+                validateInput(this, 0, 2, "উপপ্রশ্ন (০-২)");
+                validateAndWarn();
+            });
+        }
+        for(let r=2; r<=8; r++) {
+            let b = document.querySelector(`.b${r}`);
+            let c = document.querySelector(`.c${r}`);
+            let d = document.querySelector(`.d${r}`);
+            let e = document.querySelector(`.e${r}`);
+            if(b) b.addEventListener('input', function() { validateInput(this, 0, 1, `সারি ${r} - ক (০-১)`); validateAndWarn(); });
+            if(c) c.addEventListener('input', function() { validateInput(this, 0, 2, `সারি ${r} - খ (০-২)`); validateAndWarn(); });
+            if(d) d.addEventListener('input', function() { validateInput(this, 0, 3, `সারি ${r} - গ (০-৩)`); validateAndWarn(); });
+            if(e) e.addEventListener('input', function() { validateInput(this, 0, 4, `সারি ${r} - ঘ (০-৪)`); validateAndWarn(); });
+        }
+        
+        document.querySelectorAll('.clickable-qn').forEach(th => {
+            th.addEventListener('click', function() {
+                const rowNum = this.getAttribute('data-row');
+                toggleRowMark(rowNum);
+            });
+        });
+    }
+
+    function getCurrentTableData() {
+        let data = {};
+        for(let r=1; r<=8; r++) {
+            let rowData = {};
+            for(let col of ['b','c','d','e','f','g','h']) {
+                let inp = document.querySelector(`.${col}${r}`);
+                if(inp) rowData[`${col}${r}`] = inp.value;
+            }
+            data[`row${r}`] = rowData;
+        }
+        return data;
+    }
+
+    function loadDataToTable(data) {
+        for(let r=1; r<=8; r++) {
+            let rowData = data[`row${r}`];
+            if(rowData) {
+                for(let col of ['b','c','d','e','f','g','h']) {
+                    let inp = document.querySelector(`.${col}${r}`);
+                    if(inp && rowData[`${col}${r}`] !== undefined) inp.value = rowData[`${col}${r}`];
+                }
+            }
+        }
+        document.querySelectorAll('.marked-row').forEach(tr => {
+            tr.classList.remove('marked-row');
+        });
+        document.querySelectorAll('.clickable-qn').forEach(th => {
+            th.style.backgroundColor = '#dee2e6';
+            th.style.color = '#000000';
+        });
+        validateAndWarn();
+    }
+
+    function updateKhataSelect() {
+        let select = document.getElementById("khataSelect");
+        let currentVal = select.value;
+        select.innerHTML = '<option value="">-- নির্বাচন করুন --</option>';
+        let khataNos = Object.keys(allData).map(Number).sort((a,b)=>a-b);
+        khataNos.forEach(no => {
+            let opt = document.createElement("option");
+            opt.value = no;
+            opt.textContent = `খাতা ${formatKhataNo(no)}`;
+            select.appendChild(opt);
+        });
+        if(currentVal && allData[currentVal]) select.value = currentVal;
+    }
+
+    function saveCurrentData(khataNo) {
+        allData[khataNo] = getCurrentTableData();
+        localStorage.setItem("examData", JSON.stringify(allData));
+        updateKhataSelect();
+        currentKhata = khataNo;
+        document.getElementById("khataSelect").value = khataNo;
+        showWarning(`✅ খাতা ${formatKhataNo(khataNo)} সংরক্ষিত হয়েছে!`, false);
+    }
+
+    function saveAndNew() {
+        let hasData = false;
+        let allInputs = document.querySelectorAll('input[type="number"]:not([disabled])');
+        for(let inp of allInputs) {
+            if(inp.value !== "" && !isNaN(parseFloat(inp.value))) {
+                hasData = true;
+                break;
+            }
+        }
+        if(!hasData) {
+            showToast("⚠️ কোনো নম্বর ইনপুট দেওয়া হয়নি!");
+            return;
+        }
+        let khataNos = Object.keys(allData).map(Number).sort((a,b)=>a-b);
+        let newNo = khataNos.length > 0 ? Math.max(...khataNos) + 1 : 1;
+        allData[newNo] = getCurrentTableData();
+        localStorage.setItem("examData", JSON.stringify(allData));
+        updateKhataSelect();
+        document.getElementById("khataSelect").value = newNo;
+        showWarning(`✅ খাতা ${formatKhataNo(newNo)} সংরক্ষিত হয়েছে!`, false);
+        clearAllInputsOnly();
+    }
+
+    function editKhataNumber() {
+        let select = document.getElementById("khataSelect");
+        let oldNo = select.value;
+        if(!oldNo || !allData[oldNo]) { 
+            showToast("প্রথমে একটি খাতা নির্বাচন করুন!"); 
+            return; 
+        }
+        let newNo = prompt("নতুন খাতা নম্বর (৪ ডিজিট):", formatKhataNo(parseInt(oldNo)));
+        if(newNo) {
+            let newNum = parseInt(newNo);
+            if(isNaN(newNum)) { showToast("সঠিক নম্বর দিন!"); return; }
+            if(allData[newNum] && newNum != oldNo) { showToast("এই খাতা নম্বর ইতিমধ্যে আছে!"); return; }
+            allData[newNum] = allData[oldNo];
+            delete allData[oldNo];
+            localStorage.setItem("examData", JSON.stringify(allData));
+            updateKhataSelect();
+            document.getElementById("khataSelect").value = newNum;
+            showToast(`খাতা ${formatKhataNo(oldNo)} -> ${formatKhataNo(newNum)} পরিবর্তিত হয়েছে`);
+        }
+    }
+
+    function deleteKhata() {
+        let select = document.getElementById("khataSelect");
+        let khataNo = select.value;
+        if(!khataNo || !allData[khataNo]) {
+            showToast("প্রথমে একটি খাতা নির্বাচন করুন!");
+            return;
+        }
+        if(confirm(`আপনি কি খাতা ${formatKhataNo(khataNo)} সম্পূর্ণভাবে ডিলিট করতে চান?`)) {
+            delete allData[khataNo];
+            localStorage.setItem("examData", JSON.stringify(allData));
+            updateKhataSelect();
+            clearAllInputsOnly();
+            showWarning(`🗑️ খাতা ${formatKhataNo(khataNo)} ডিলিট করা হয়েছে!`, false);
+        }
+    }
+
+    function clearAllInputsOnly() {
+        document.querySelectorAll('input[type="number"]').forEach(inp => inp.value = "");
+        validateAndWarn();
+        currentKhata = null;
+        document.querySelectorAll('.marked-row').forEach(tr => {
+            tr.classList.remove('marked-row');
+        });
+        document.querySelectorAll('.clickable-qn').forEach(th => {
+            th.style.backgroundColor = '#dee2e6';
+            th.style.color = '#000000';
+        });
+    }
+
+    function loadSavedData() {
+        let saved = localStorage.getItem("examData");
+        if(saved) {
+            try {
+                allData = JSON.parse(saved);
+                updateKhataSelect();
+            } catch(e) {
+                allData = {};
+                updateKhataSelect();
+            }
+        } else {
+            allData = {};
+            updateKhataSelect();
+        }
+    }
+
+    function downloadAll() {
+        if(Object.keys(allData).length === 0) {
+            showToast("কোনো সংরক্ষিত ডাটা নেই!");
+            return;
+        }
+        let blob = new Blob([JSON.stringify(allData, null, 2)], {type: "application/json"});
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "khata_data.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("ব্যাকআপ ডাউনলোড শুরু!", false);
+    }
+
+    function uploadAndRestore(file) {
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let data = JSON.parse(e.target.result);
+                allData = data;
+                localStorage.setItem("examData", JSON.stringify(allData));
+                updateKhataSelect();
+                let khataNos = Object.keys(allData).map(Number).sort((a,b)=>a-b);
+                if(khataNos.length > 0) {
+                    document.getElementById("khataSelect").value = khataNos[0];
+                }
+                showWarning("✅ ডাটা রিস্টোর সম্পন্ন হয়েছে!", false);
+            } catch(err) {
+                showWarning("❌ ভুল ফাইল ফরম্যাট!");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    async function downloadAllAsPDF() {
+        let khataNos = Object.keys(allData).map(Number).sort((a,b)=>a-b);
+        if(khataNos.length === 0) {
+            showToast("কোনো সংরক্ষিত খাতা নেই!");
+            return;
+        }
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        let yOffset = 10;
+        for(let idx=0; idx<khataNos.length; idx++) {
+            let khataNo = khataNos[idx];
+            let data = allData[khataNo];
+            let tempDiv = document.createElement('div');
+            tempDiv.style.width = '190mm';
+            tempDiv.style.padding = '10px';
+            tempDiv.style.backgroundColor = 'white';
+            tempDiv.style.fontFamily = 'Segoe UI, Noto Sans Bengali';
+            tempDiv.style.fontSize = '10px';
+            let header = `<h3 style="text-align:center; color:#0d6efd;">📋 খাতা নং: ${formatKhataNo(khataNo)}</h3>`;
+            let tableHtml = `<table border="1" cellpadding="4" cellspacing="0" style="width:100%; border-collapse:collapse; font-size:10px;">
+                <thead><tr><th>প্রশ্ন নং</th><th>ক</th><th>খ</th><th>গ</th><th>ঘ</th><th>ঙ</th><th>চ</th><th>ছ</th><th>সারি যোগফল</th></tr></thead><tbody>`;
+            for(let r=1; r<=8; r++) {
+                let rowData = data[`row${r}`];
+                tableHtml += `<tr><th>${r}</th>`;
+                for(let col of ['b','c','d','e','f','g','h']) {
+                    let val = rowData ? (rowData[`${col}${r}`] || '') : '';
+                    tableHtml += `<td style="text-align:center">${val}</td>`;
+                }
+                let sum = 0;
+                if(r===1) {
+                    for(let col of ['b','c','d','e','f','g','h']) {
+                        let v = parseFloat(rowData?.[`${col}${r}`]);
+                        if(!isNaN(v)) sum += v;
+                    }
+                } else {
+                    for(let col of ['b','c','d','e']) {
+                        let v = parseFloat(rowData?.[`${col}${r}`]);
+                        if(!isNaN(v)) sum += v;
+                    }
+                }
+                tableHtml += `<td style="text-align:center;background:#d1e7dd">${sum}</td>`;
+            }
+            let totalSum = 0;
+            for(let r=1; r<=8; r++) {
+                let sum = 0;
+                if(r===1) {
+                    for(let col of ['b','c','d','e','f','g','h']) {
+                        let v = parseFloat(data[`row${r}`]?.[`${col}${r}`]);
+                        if(!isNaN(v)) sum += v;
+                    }
+                } else {
+                    for(let col of ['b','c','d','e']) {
+                        let v = parseFloat(data[`row${r}`]?.[`${col}${r}`]);
+                        if(!isNaN(v)) sum += v;
+                    }
+                }
+                totalSum += sum;
+            }
+            tableHtml += `<tr style="background:#ffe69c"><th>মোট</th><td colspan="7" style="text-align:right">মোট প্রাপ্ত নম্বর :</td><td style="text-align:center;font-weight:bold;font-size:14px;">${totalSum}</td></tr>`;
+            tableHtml += `</tbody></table>`;
+            tempDiv.innerHTML = header + tableHtml;
+            document.body.appendChild(tempDiv);
+            try {
+                const canvas = await html2canvas(tempDiv, { scale: 2, backgroundColor: '#ffffff' });
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 190;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                if(idx > 0) pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 10, yOffset, imgWidth, imgHeight);
+            } catch(e) { console.error("PDF error:", e); }
+            document.body.removeChild(tempDiv);
+        }
+        pdf.save("সব_খাতা.pdf");
+        showToast("PDF ডাউনলোড শুরু হয়েছে!", false);
+    }
+
+    document.getElementById("saveAndNewBtn").onclick = saveAndNew;
+    document.getElementById("editKhataBtn").onclick = editKhataNumber;
+    document.getElementById("deleteKhataBtn").onclick = deleteKhata;
+    document.getElementById("clearAllBtn").onclick = clearAllInputsOnly;
+    document.getElementById("loadKhataBtn").onclick = () => {
+        let no = document.getElementById("khataSelect").value;
+        if(no && allData[no]) {
+            loadDataToTable(allData[no]);
+            currentKhata = parseInt(no);
+            showWarning(`📂 খাতা ${formatKhataNo(no)} লোড করা হয়েছে!`, false);
+        } else {
+            showWarning("প্রথমে একটি খাতা নির্বাচন করুন!");
+        }
+    };
+    document.getElementById("downloadAllBtn").onclick = downloadAll;
+    document.getElementById("downloadPdfBtn").onclick = downloadAllAsPDF;
+    
+    document.getElementById("uploadBackupBtn").onclick = () => {
+        document.getElementById("uploadFile").click();
+    };
+    document.getElementById("uploadFile").onchange = (e) => {
+        if(e.target.files[0]) uploadAndRestore(e.target.files[0]);
+        e.target.value = "";
+    };
+
+    loadSavedData();
+    attachEvents();
+    clearAllInputsOnly();
+</script>
+</body>
+</html>
